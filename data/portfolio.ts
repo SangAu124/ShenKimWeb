@@ -42,7 +42,7 @@ export interface FooterCtaContent {
 
 export const portfolioContent = {
   header: {
-    brand: 'KimSangeun.exe',
+    brand: 'ShenKim',
     tagline: 'Problem Solver / Operator / Builder',
   },
   hero: {
@@ -77,6 +77,7 @@ export const portfolioContent = {
   } satisfies CaseSnapshotContent,
   persona: {
     title: '터미널',
+    metaDescription: '김상은의 작업과 경력을 명령어와 질문으로 둘러보는 터미널입니다. 3D 방도 있습니다.',
     description: '명령어를 누르거나 직접 입력해서 둘러볼 수 있습니다. 궁금한 것은 문장으로 물어보세요.',
     emptyState: '무엇부터 볼까요?',
     inputPlaceholder: 'projects 또는 궁금한 것',
@@ -90,7 +91,7 @@ export const portfolioContent = {
     },
   } satisfies FooterCtaContent,
   workspace: {
-    shellName: 'KimSangeun.exe Workspace',
+    shellName: 'ShenKim Workspace',
     modelLabel: 'Persona Engine · static knowledge mode',
     runtimeLabel: 'Next.js 15 · terminal shell · portfolio context',
     statusLine: 'online · low latency · command + natural language',
