@@ -3,12 +3,13 @@ import { WorkCover } from '@/components/work-cover'
 import { studioContent } from '@/data/portfolio'
 
 export default function HomePage() {
-  const { headline, works, index, about, career } = studioContent
+  const { headline, intro, works, index, about, career } = studioContent
 
   return (
     <main id="main">
       <section className="hero">
         <h1>{headline}</h1>
+        <p>{intro}</p>
       </section>
 
       <section id="work" className="grid" aria-label="주요 작업">

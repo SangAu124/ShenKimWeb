@@ -189,6 +189,7 @@ export interface Work {
 
 export interface StudioContent {
   headline: string
+  intro: string
   works: Work[]
   index: { year: string; title: string; field: string; org: string; slug?: string }[]
   about: string[]
@@ -198,7 +199,8 @@ export interface StudioContent {
 
 // 홈(/)과 사례(/work/[slug])의 콘텐츠
 export const studioContent: StudioContent = {
-  headline: '김상은은 운영 중인 시스템의 문제를 찾아 고치고, AI 에이전트와 앱을 만듭니다.',
+  headline: '문제를 정의하고, 사용자 반응과 데이터로 검증해 가는 개발자 김상은입니다.',
+  intro: '모바일에서 출발해 백엔드와 DB 운영, 현장 장비, 사람이 통제하는 AI 에이전트까지 만들어 왔습니다.',
   works: [
     {
       slug: 'rag',

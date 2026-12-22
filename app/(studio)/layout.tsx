@@ -3,7 +3,7 @@ import type { Metadata } from 'next'
 import Link from 'next/link'
 import { portfolioContent, studioContent } from '@/data/portfolio'
 
-const description = studioContent.headline
+const description = `${studioContent.headline} ${studioContent.intro}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(portfolioContent.profileAssets.contact.website),
