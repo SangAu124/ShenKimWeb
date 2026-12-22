@@ -20,17 +20,6 @@ export interface HeroContent {
   }
 }
 
-export interface PersonaSectionContent {
-  eyebrow: string
-  title: string
-  description: string
-  emptyState: string
-  inputPlaceholder: string
-  exampleQuestionsLabel: string
-  terminalBoot: string[]
-  quickCommandsLabel: string
-}
-
 export interface ActivityItem {
   title: string
   time: string
@@ -87,20 +76,11 @@ export const portfolioContent = {
     ],
   } satisfies CaseSnapshotContent,
   persona: {
-    eyebrow: 'AI Persona Terminal',
-    title: '김상은 AI 터미널',
-    description: '명령어로 섹션을 이동하고, 자연어로 질문하면서 포트폴리오를 탐색하세요.',
-    emptyState: '터미널이 준비되었습니다. help 를 입력하거나 아래 명령어를 눌러 시작하세요.',
-    inputPlaceholder: 'help, goto projects, open rag, ask 어떤 개발자인가요?',
-    exampleQuestionsLabel: '// example prompts',
-    quickCommandsLabel: '// quick commands',
-    terminalBoot: [
-      '[boot] KimSangeun.exe terminal initialized.',
-      '[boot] portfolio knowledge base mounted.',
-      '[hint] type "help" to inspect available commands.',
-      '[hint] natural language questions are also supported.',
-    ],
-  } satisfies PersonaSectionContent,
+    title: '터미널',
+    description: '명령어를 누르거나 직접 입력해서 둘러볼 수 있습니다. 궁금한 것은 문장으로 물어보세요.',
+    emptyState: '무엇부터 볼까요?',
+    inputPlaceholder: 'projects 또는 궁금한 것',
+  },
   footerCta: {
     eyebrow: 'Footer CTA',
     title: '문제를 설명하는 대신, 해결 흐름을 보여주는 랜딩페이지',
@@ -121,52 +101,26 @@ export const portfolioContent = {
     ],
   },
   profileAssets: {
-    resumeSummary: [
-      'Problem Solver / Operator / Builder',
-      '백엔드, 인프라, 운영을 하나의 흐름으로 보는 개발자',
-      'MVP 구현부터 안정화와 재발 방지까지 연결하는 실행 중심 성향',
+    skills: [
+      { field: 'AI', items: 'Claude API, MCP, Ollama, 문서 검색(RAG), 정확도 평가' },
+      { field: '백엔드', items: 'Python(FastAPI), Kotlin과 Java(Spring WebFlux), GraphQL' },
+      { field: '데이터와 운영', items: 'Oracle, SQLite, Airflow, Docker, Linux' },
+      { field: '모바일과 화면', items: 'Swift(SwiftUI, TCA), Android, Flutter, Vue, React' },
     ],
     contact: {
       email: 'dev.sangau20@gmail.com',
       website: 'https://shenkim.com',
-      note: '협업, 제품 실험, 운영 자동화, AI 포트폴리오 구축 관련 대화를 환영합니다.',
     },
   },
   knowledgeBase: {
     identity: {
       name: '김상은',
-      handle: 'KimSangeun.exe',
-      summary:
-        '증상보다 흐름을 먼저 보고, 제품·인프라·운영을 하나의 연속된 시스템으로 다루는 개발자입니다.',
-      detail:
-        '에러 메시지 자체보다 어디서 왜 흐름이 끊겼는지를 먼저 찾고, 문제 정의부터 운영 안정화와 재발 방지까지 하나의 흐름으로 보는 개발자입니다.',
     },
-    strengths: [
-      '운영 이슈를 변경점과 타임라인 중심으로 좁혀가는 문제 해결 방식',
-      'MVP 구현 이후 안정화와 재발 방지까지 연결하는 실행 중심 사고',
-      '백엔드, 인프라, 서비스 운영 레이어를 함께 보는 시스템 관점',
-    ],
-    technicalFocus: [
-      '백엔드 성향이 강하고 데이터 흐름, 서비스 구조, 인프라 레이어를 함께 보는 편',
-      '로그와 변경 이력을 증거로 삼아 장애 원인을 추적하는 디버깅 방식',
-      '프론트엔드는 필요 기능 중심으로 접근하되 데이터 구조와 인터페이스를 먼저 설계',
-    ],
-    collaborationStyle: [
-      '결론만이 아니라 현재 상태, 시도한 것, 아직 모르는 것을 함께 공유',
-      '운영 이슈일수록 맥락을 명확히 전달해서 다음 판단이 이어지게 만드는 편',
-    ],
-    operatingPrinciples: [
-      '빠른 재시작보다 원인 파악과 재발 방지를 우선',
-      '운영 이슈에서는 최근 배포·설정 변경·트래픽 변화 같은 변경점을 먼저 확인',
-      '에러 로그만이 아니라 에러 직전 맥락 로그를 더 중요하게 봄',
-    ],
     seedQuestions: [
       '어떤 개발자인가요?',
-      '왜 저 선택이 더 낫나요?',
-      '운영 이슈를 볼 때 가장 먼저 보는 건?',
-      '협업 스타일은 어떤가요?',
-      '백엔드 성향이 강한가요?',
-      '최근 어떤 프로젝트를 했나요?',
+      '장애가 나면 무엇부터 보나요?',
+      'AI를 어떻게 쓰나요?',
+      '협업은 어떻게 하나요?',
     ],
   },
 } as const

@@ -1,7 +1,8 @@
-/* 홈(/)과 사례(/work/[slug]). 작업마다 고유한 색(c-*)을 가진다. 터미널 화면은 (terminal)/globals.css를 쓴다 */
+/* 홈(/), 사례(/work/[slug]), 터미널(/terminal). 작업마다 고유한 색(c-*)을 가진다 */
 :root {
   --paper: oklch(99% 0.002 90); --ink: oklch(19% 0.008 70); --mute: oklch(50% 0.008 70); --rule: oklch(88% 0.004 70);
   --font: "Pretendard Variable", Pretendard, "Apple SD Gothic Neo", sans-serif;
+  --mono: ui-monospace, SFMono-Regular, Menlo, Consolas, var(--font);
   --gut: clamp(1.25rem, 2.8vw, 2.75rem); --gap: clamp(1rem, 1.7vw, 1.75rem);
   --edge: max(var(--gut), calc((100% - 104rem) / 2 + var(--gut)));
   --ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -145,6 +146,36 @@ footer p { display: flex; gap: 1.5rem; margin-top: clamp(4rem, 8vw, 8rem); color
 .next { grid-column: 1 / -1; display: grid; gap: 0.25rem; padding-block: 2rem 0; border-top: 1px solid var(--rule); text-decoration: none; }
 .next span { color: var(--mute); } .next strong { font-size: clamp(2rem, 4.4vw, 4rem); font-weight: 600; letter-spacing: -0.04em; line-height: 1.2; } .next:hover strong { text-decoration: underline; text-decoration-thickness: 2px; }
 
+/* 첫 화면에 제목과 입력창이 함께 들어온다 */
+.term { display: flex; flex-direction: column; gap: clamp(1.25rem, 2.5vw, 2.25rem); height: calc(100dvh - 4.5rem); min-height: 38rem; padding: clamp(1rem, 2.5vw, 2.25rem) var(--edge) var(--gut); }
+.term header { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: baseline; gap: 0.5rem var(--gap); }
+.term h1 { font-weight: 600; font-size: clamp(2rem, 4.4vw, 4rem); line-height: 1.15; letter-spacing: -0.04em; } .term .lead { grid-column: auto; font-size: clamp(1.0625rem, 1.4vw, 1.25rem); }
+.term button { border: 0; padding: 0; background: none; color: inherit; font: inherit; text-align: left; cursor: pointer; }
+.term :focus-visible { outline-color: var(--hit); }
+.screen { flex: 1; min-height: 0; display: flex; flex-direction: column; background: var(--bg); color: var(--fg); }
+.log { position: relative; flex: 1; min-height: 0; overflow-y: auto; padding: clamp(1.25rem, 3.4vw, 3rem) clamp(1.25rem, 3.4vw, 3rem) 1.5rem; scrollbar-color: color-mix(in oklch, var(--fg) 30%, transparent) transparent; }
+.log:focus-visible { outline-offset: -3px; }
+.cmd { margin-top: 2.25rem; font: 500 1.125rem/1.6 var(--mono); overflow-wrap: anywhere; } .cmd::before { content: "❯"; margin-right: 0.75rem; color: var(--hit); }
+.out { margin-top: 0.75rem; } .log > :first-child { margin-top: 0; }
+.out p { max-width: 44em; font-size: 1.0625rem; line-height: 1.75; white-space: pre-wrap; } .out.error p { color: var(--hit); }
+.out ul { margin-top: 0.75rem; }
+.out li button { display: grid; grid-template-columns: 12rem minmax(0, 1fr); gap: 1rem; align-items: center; width: 100%; min-height: 2.75rem; border-top: 1px solid color-mix(in oklch, var(--fg) 16%, transparent); }
+.out b { font: 500 1rem/1.5 var(--mono); } .out li span { color: var(--line); }
+.out a { display: inline-flex; align-items: center; min-height: 2.75rem; margin-top: 0.5rem; font-weight: 500; }
+.prompt { display: flex; align-items: center; gap: 0.75rem; margin-inline: clamp(1.25rem, 3.4vw, 3rem); border-top: 2px solid var(--fg); }
+.prompt::before { content: "❯"; font: 500 1.125rem var(--mono); color: var(--hit); }
+.prompt input { flex: 1; min-width: 0; height: 4rem; border: 0; padding: 0; background: none; color: inherit; font: 500 1.125rem var(--mono); caret-color: var(--hit); } .prompt input::placeholder { color: var(--line); opacity: 0.7; }
+.prompt input:focus-visible { outline: none; } .prompt:focus-within { border-color: var(--hit); }
+.prompt button { min-height: 2.75rem; padding-inline: 0.75rem; margin-right: -0.75rem; font-weight: 600; } .prompt button:disabled { opacity: 0.45; cursor: default; }
+.hints { display: flex; flex-wrap: wrap; align-content: start; gap: 0 1.5rem; min-height: 4rem; padding: 0 clamp(1.25rem, 3.4vw, 3rem) 1rem; color: var(--line); } .hints button { min-height: 2.75rem; }
+@media (hover: hover) { .out li button:hover b, .hints button:hover, .prompt button:enabled:hover { color: var(--fg); text-decoration: underline; text-underline-offset: 0.25em; } }
+.world { position: fixed; inset: 0; z-index: 5; background: oklch(92% 0.012 80); color: var(--ink); animation: fade 400ms ease-out; } html:has(.world) { overflow: hidden; scrollbar-gutter: auto; }
+.world.leaving { opacity: 0; transition: opacity 400ms 1.2s; }
+.world-bar { position: absolute; inset: auto var(--edge) var(--gut); display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 0.75rem 1.5rem; }
+.world-bar p { max-width: 34em; padding: 0.625rem 1rem; background: var(--paper); } .world-bar button { min-height: 2.75rem; padding: 0 1.25rem; background: var(--ink); color: var(--paper); font-weight: 500; }
+.debug { position: fixed; left: 1rem; bottom: 1rem; z-index: 6; width: 22rem; padding: 1rem; background: var(--paper); color: var(--ink); font-size: 0.875rem; } .debug img { width: 100%; }
+@keyframes fade { from { opacity: 0; } }
+
 @media (max-width: 64rem) { .third { grid-column: span 3; } .third:last-child { grid-column: span 6; } .third:last-child .cover { aspect-ratio: 1.6; } .c-que svg { inset: 8%; width: 84%; height: 84%; } }
 @media (max-width: 44rem) {
   .half, .third, .third:last-child { grid-column: span 6; }
@@ -158,5 +189,7 @@ footer p { display: flex; gap: 1.5rem; margin-top: clamp(4rem, 8vw, 8rem); color
   .case .cover { height: 52dvh; } .case.c-ses img { width: 44%; } .case.c-late img { width: 84%; } .case.c-cost .tok { inset: 9% 6% 8%; }
   .steps li { grid-template-columns: 1fr; } .meter li { grid-template-columns: minmax(0, 1fr) auto; gap: 0.3rem; } .meter i { grid-row: 2; grid-column: 1 / -1; height: 1.75rem; }
   .cap small { font-size: 0.8125rem; }
+  .term { min-height: 34rem; } .term header { grid-template-columns: minmax(0, 1fr); } .out li button { grid-template-columns: 8.5rem minmax(0, 1fr); }
+  .hints { flex-wrap: nowrap; overflow-x: auto; white-space: nowrap; min-height: 3.75rem; }
 }
-@media (prefers-reduced-motion: reduce) { .cover > * { transition: none; } }
+@media (prefers-reduced-motion: reduce) { .cover > * { transition: none; } .world { animation: none; } }

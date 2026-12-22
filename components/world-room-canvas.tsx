@@ -75,22 +75,22 @@ function RoomShell() {
     <group>
       <mesh rotation={[-Math.PI / 2, 0, 0]} position={[0, -1.2, 0]} receiveShadow>
         <planeGeometry args={[16, 16]} />
-        <meshStandardMaterial color="#0b1020" />
+        <meshStandardMaterial color="#d9d3c8" />
       </mesh>
 
       <mesh position={[0, 2.8, -6]} receiveShadow>
         <boxGeometry args={[16, 8, 0.3]} />
-        <meshStandardMaterial color="#0d1424" />
+        <meshStandardMaterial color="#f3efe8" />
       </mesh>
 
       <mesh rotation={[0, Math.PI / 2, 0]} position={[-8, 2.8, 0]} receiveShadow>
         <boxGeometry args={[12, 8, 0.3]} />
-        <meshStandardMaterial color="#0c1322" />
+        <meshStandardMaterial color="#ebe6dd" />
       </mesh>
 
       <mesh rotation={[0, -Math.PI / 2, 0]} position={[8, 2.8, 0]} receiveShadow>
         <boxGeometry args={[12, 8, 0.3]} />
-        <meshStandardMaterial color="#0c1322" />
+        <meshStandardMaterial color="#ebe6dd" />
       </mesh>
     </group>
   )
@@ -113,14 +113,14 @@ function Monitor({ captureCanvas }: { captureCanvas?: HTMLCanvasElement | null }
     const mat = matRef.current
     if (!mat) return
     mat.map = texture
-    mat.color.set(texture ? 0xffffff : 0x050816)
+    mat.color.set(texture ? 0xffffff : 0x1b1713)
     mat.needsUpdate = true
   }, [texture])
 
   return (
     <group position={[0, 1.2, -1.5]}>
       <RoundedBox args={[7.2, 4.2, 0.24]} radius={0.12} smoothness={4} castShadow>
-        <meshStandardMaterial color="#111827" metalness={0.35} roughness={0.4} />
+        <meshStandardMaterial color="#1b1713" metalness={0.2} roughness={0.4} />
       </RoundedBox>
 
       <mesh position={[0, 0, 0.16]}>
@@ -128,19 +128,19 @@ function Monitor({ captureCanvas }: { captureCanvas?: HTMLCanvasElement | null }
         <meshBasicMaterial
           ref={matRef}
           map={texture ?? undefined}
-          color={texture ? '#ffffff' : '#050816'}
+          color={texture ? '#ffffff' : '#1b1713'}
           toneMapped={false}
         />
       </mesh>
 
-      <mesh position={[0, -2.55, 0]} castShadow>
-        <cylinderGeometry args={[0.12, 0.18, 1.5, 24]} />
-        <meshStandardMaterial color="#1f2937" metalness={0.4} roughness={0.45} />
+      <mesh position={[0, -2.15, 0]} castShadow>
+        <cylinderGeometry args={[0.12, 0.18, 0.5, 24]} />
+        <meshStandardMaterial color="#2c2620" metalness={0.4} roughness={0.45} />
       </mesh>
 
-      <mesh position={[0, -3.35, 0.1]} rotation={[-0.12, 0, 0]} receiveShadow>
+      <mesh position={[0, -2.31, 0.1]} receiveShadow>
         <cylinderGeometry args={[1.25, 1.5, 0.18, 32]} />
-        <meshStandardMaterial color="#111827" metalness={0.3} roughness={0.55} />
+        <meshStandardMaterial color="#1b1713" metalness={0.2} roughness={0.55} />
       </mesh>
     </group>
   )
@@ -149,17 +149,17 @@ function Monitor({ captureCanvas }: { captureCanvas?: HTMLCanvasElement | null }
 function AccentObjects() {
   return (
     <group>
-      <mesh position={[-3.6, -0.15, 1.2]} castShadow>
+      <mesh position={[-3.6, -1.07, 1.2]} castShadow>
         <boxGeometry args={[1.5, 0.25, 1.5]} />
-        <meshStandardMaterial color="#172033" />
+        <meshStandardMaterial color="#f2cc52" />
       </mesh>
-      <mesh position={[3.9, -0.1, 0.8]} castShadow>
+      <mesh position={[3.9, -1.1, 0.8]} castShadow>
         <boxGeometry args={[1.2, 0.2, 1.2]} />
-        <meshStandardMaterial color="#1b2540" />
+        <meshStandardMaterial color="#6faee8" />
       </mesh>
-      <mesh position={[4.2, 1.2, -3.8]} castShadow>
+      <mesh position={[4.2, 0, -3.8]} castShadow>
         <boxGeometry args={[1.2, 2.4, 0.8]} />
-        <meshStandardMaterial color="#131c2f" />
+        <meshStandardMaterial color="#ff622b" />
       </mesh>
     </group>
   )
@@ -175,12 +175,15 @@ export function WorldRoomCanvas({
   onAnimationComplete?: () => void
 }) {
   const initPos: [number, number, number] = cameraDirection === 'in' ? [0, 1.2, 3.2] : [0, 2.4, 8.5]
+  // 세로 화면에서도 모니터 양옆이 잘리지 않게 시야를 넓힌다
+  const aspect = window.innerWidth / window.innerHeight
+  const fov = Math.max(42, THREE.MathUtils.radToDeg(2 * Math.atan(0.42 / aspect)))
   const isAnimating = cameraDirection === 'in' || cameraDirection === 'out'
 
   return (
-    <Canvas shadows camera={{ position: initPos, fov: 42, near: 0.1, far: 50 }}>
-      <color attach="background" args={['#05070d']} />
-      <fog attach="fog" args={['#05070d', 8, 22]} />
+    <Canvas shadows camera={{ position: initPos, fov, near: 0.1, far: 50 }}>
+      <color attach="background" args={['#ebe6dd']} />
+      <fog attach="fog" args={['#ebe6dd', 8, 22]} />
       <ambientLight intensity={1.05} />
       <directionalLight
         position={[5, 10, 6]}
@@ -189,7 +192,7 @@ export function WorldRoomCanvas({
         shadow-mapSize-width={1024}
         shadow-mapSize-height={1024}
       />
-      <pointLight position={[0, 2.6, -1.1]} intensity={3.6} color="#9fb3ff" />
+      <pointLight position={[0, 2.6, -1.1]} intensity={2} color="#fff1df" />
 
       <RoomShell />
       <Monitor captureCanvas={captureCanvas} />
@@ -201,6 +204,7 @@ export function WorldRoomCanvas({
 
       <OrbitControls
         enabled={!isAnimating}
+        target={LOOK_ROOM}
         enablePan={false}
         minDistance={6}
         maxDistance={11}
