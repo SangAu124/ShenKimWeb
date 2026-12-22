@@ -4,15 +4,16 @@
 
 ```
 app/                    # Next.js App Router (static export)
-├── layout.tsx          # 루트 레이아웃
-├── page.tsx            # / → HomeWorldDemo 렌더링
-├── about/page.tsx      # /about
-└── projects/
-    ├── page.tsx        # /projects (목록)
-    └── [slug]/page.tsx # /projects/:slug (상세, generateStaticParams)
+├── (studio)/                   # 루트 레이아웃 1: 밝은 스타일 (studio.css)
+│   ├── page.tsx                # / (홈)
+│   └── work/[slug]/page.tsx    # /work/:slug (사례, generateStaticParams)
+└── (terminal)/                 # 루트 레이아웃 2: 다크 스타일 (globals.css, Tailwind)
+    └── terminal/page.tsx       # /terminal → HomeWorldDemo 렌더링
 
 components/             # UI 컴포넌트
 ├── index.ts            # 배럴 익스포트
+├── work-cover.tsx      # 작업 표지 그림 (홈, 사례 공용)
+├── pages-canvas.tsx    # 사내 AI 비서 표지 캔버스
 ├── home-world-demo.tsx # 오케스트레이터 (3D ↔ 터미널 전환 상태 관리)
 ├── world-room-canvas.tsx       # Three.js 씬
 ├── persona-chat-section.tsx    # 터미널 인터페이스 (메인 인터랙션)
@@ -41,8 +42,7 @@ data/portfolio.ts
 lib/persona-responses.ts    → chat-resolver.ts → PersonaChatSection
 lib/terminal-commands.ts                       → PersonaChatSection
 lib/scenarios.ts                               → ScenarioSection
-app/about/page.tsx
-app/projects/page.tsx + [slug]/page.tsx
+app/(studio)/page.tsx + work/[slug]/page.tsx
 components/* (직접 import)
 ```
 

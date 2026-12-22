@@ -3,115 +3,58 @@
 import Link from 'next/link'
 import { useRouter } from 'next/navigation'
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { portfolioContent, studioContent } from '@/data/portfolio'
 import { resolvePersonaResponse } from '@/lib/chat-resolver'
 import { EXAMPLE_QUESTIONS } from '@/lib/persona-responses'
-import { parseTerminalCommand, TERMINAL_COMMANDS } from '@/lib/terminal-commands'
-import { portfolioContent } from '@/data/portfolio'
-import type { PersonaSectionContent } from '@/data/portfolio'
+import { COMMAND_GUIDE, parseTerminalCommand, TERMINAL_COMMANDS, type TerminalRow } from '@/lib/terminal-commands'
 
 type TerminalMessage = {
-  type: 'command' | 'system' | 'assistant' | 'error'
+  type: 'command' | 'output' | 'error'
   content: string
-  timestamp: string
-  cta?: {
-    label: string
-    href: string
-  }
+  rows?: TerminalRow[]
+  cta?: { label: string; href: string }
 }
 
-interface PersonaChatSectionProps {
-  content: PersonaSectionContent
-  onPlay?: () => void
+const WELCOME: TerminalMessage = {
+  type: 'output',
+  content: portfolioContent.persona.emptyState,
+  rows: COMMAND_GUIDE.filter((row) => !row.run.includes('<')),
 }
 
-const QUICK_COMMANDS = ['help', 'play', 'about', 'skills', 'projects', 'resume', 'contact']
-
-function formatTimestamp() {
-  return new Date().toLocaleTimeString('ko-KR', {
-    hour: '2-digit',
-    minute: '2-digit',
-    second: '2-digit',
-    hour12: false,
-  })
-}
-
-function createMessage(
-  type: TerminalMessage['type'],
-  content: string,
-  cta?: TerminalMessage['cta'],
-): TerminalMessage {
-  return {
-    type,
-    content,
-    timestamp: formatTimestamp(),
-    cta,
-  }
-}
-
-export function PersonaChatSection({ content, onPlay }: PersonaChatSectionProps) {
+export function PersonaChatSection({ onPlay }: { onPlay: () => void }) {
   const router = useRouter()
-  const initialMessages = useMemo<TerminalMessage[]>(
-    () => content.terminalBoot.map((line) => createMessage('system', line)),
-    [content.terminalBoot],
-  )
-
-  const [messages, setMessages] = useState<TerminalMessage[]>(initialMessages)
+  const [messages, setMessages] = useState<TerminalMessage[]>([WELCOME])
   const [input, setInput] = useState('')
   const [isLoading, setIsLoading] = useState(false)
   const [history, setHistory] = useState<string[]>([])
   const [historyIndex, setHistoryIndex] = useState<number | null>(null)
   const [draftInput, setDraftInput] = useState('')
-  const logContainerRef = useRef<HTMLDivElement>(null)
+  const logRef = useRef<HTMLDivElement>(null)
+  const inputRef = useRef<HTMLInputElement>(null)
 
   const suggestions = useMemo(() => {
-    const raw = input.toLowerCase()
-    const trimmed = raw.trim()
-    const projectSlugs = portfolioContent.profileAssets.projects.map((project) => project.slug)
+    const query = input.trimStart().toLowerCase()
+    if (!query) return EXAMPLE_QUESTIONS.map((question) => `ask ${question}`)
 
-    if (!trimmed) return QUICK_COMMANDS
-
-    if (raw === 'open ') return projectSlugs.map((slug) => `open ${slug}`).slice(0, 5)
-    if (raw.startsWith('open ')) {
-      const query = raw.replace(/^open\s+/, '')
-      return projectSlugs
-        .filter((slug) => slug.startsWith(query))
-        .map((slug) => `open ${slug}`)
-        .slice(0, 5)
-    }
-    if ('open'.startsWith(trimmed)) return ['open']
-
-    if (raw === 'search ') return projectSlugs.map((slug) => `search ${slug}`).slice(0, 5)
-    if (raw.startsWith('search ')) {
-      const query = raw.replace(/^search\s+/, '')
-      return projectSlugs
-        .filter((slug) => slug.includes(query))
-        .map((slug) => `search ${slug}`)
-        .slice(0, 5)
-    }
-    if ('search'.startsWith(trimmed)) return ['search']
-
-    if ('play'.startsWith(trimmed)) return ['play']
-
-    return TERMINAL_COMMANDS.filter((command) => !command.includes('<') && command.startsWith(trimmed)).slice(0, 5)
+    const projectCommands = studioContent.works.map((work) => `open ${work.slug}`)
+    return [...TERMINAL_COMMANDS, ...(query.startsWith('open') ? projectCommands : [])]
+      .filter((command) => command.startsWith(query) && command !== query)
+      .slice(0, 7)
   }, [input])
 
-  const introLines = useMemo(
-    () => [
-      createMessage('system', content.emptyState),
-      createMessage('system', `quick commands: ${QUICK_COMMANDS.join(' · ')}`),
-      createMessage('system', `example prompts: ${EXAMPLE_QUESTIONS.map((q) => `ask ${q}`).join(' · ')}`),
-    ],
-    [content.emptyState],
-  )
-
+  // 키보드가 있는 기기에서는 바로 입력할 수 있게 한다
   useEffect(() => {
-    const container = logContainerRef.current
-    if (!container) return
-    container.scrollTo({ top: container.scrollHeight, behavior: 'smooth' })
+    if (window.matchMedia('(hover: hover)').matches) inputRef.current?.focus({ preventScroll: true })
+  }, [])
+
+  // 답이 길어도 방금 입력한 명령부터 보이게 한다
+  useEffect(() => {
+    const log = logRef.current
+    const lastCommand = log && [...log.querySelectorAll<HTMLElement>('.cmd')].at(-1)
+    if (log) log.scrollTop = lastCommand ? lastCommand.offsetTop - 24 : 0
   }, [messages, isLoading])
 
-  async function appendOutput(message: TerminalMessage) {
-    await new Promise((resolve) => setTimeout(resolve, 120))
+  function append(message: TerminalMessage) {
     setMessages((prev) => [...prev, message])
   }
 
@@ -119,229 +62,137 @@ export function PersonaChatSection({ content, onPlay }: PersonaChatSectionProps)
     const trimmed = text.trim()
     if (!trimmed || isLoading) return
 
-    setMessages((prev) => [...prev, createMessage('command', trimmed)])
+    append({ type: 'command', content: trimmed })
     setHistory((prev) => [trimmed, ...prev.filter((item) => item !== trimmed)].slice(0, 20))
     setHistoryIndex(null)
     setDraftInput('')
     setInput('')
 
     if (trimmed.toLowerCase() === 'play') {
-      await appendOutput(createMessage('system', 'play sequence initiated... leaving terminal surface.'))
-      onPlay?.()
+      append({ type: 'output', content: '방으로 나갑니다.' })
+      onPlay()
       return
     }
 
     const explicitAsk = trimmed.toLowerCase().startsWith('ask ')
-    const commandResult = explicitAsk ? null : parseTerminalCommand(trimmed)
+    const result = explicitAsk ? null : parseTerminalCommand(trimmed)
 
-    if (commandResult?.type === 'clear') {
-      setMessages(initialMessages)
+    if (result?.type === 'clear') {
+      setMessages([WELCOME])
       return
     }
 
-    if (commandResult?.type === 'output') {
-      await appendOutput(createMessage('system', commandResult.content, commandResult.cta))
-      if (commandResult.navigateTo) router.push(commandResult.navigateTo)
-      return
-    }
-
-    if (commandResult?.type === 'unknown') {
-      await appendOutput(
-        createMessage('error', `${commandResult.content}\ntry: ${commandResult.suggestions.join(' | ')}`),
-      )
+    if (result) {
+      append({ ...result, type: result.type === 'unknown' ? 'error' : 'output' })
+      if (result.type === 'output' && result.navigateTo) router.push(result.navigateTo)
       return
     }
 
     setIsLoading(true)
-
     try {
       const question = explicitAsk ? trimmed.slice(4).trim() : trimmed
-      const response = await resolvePersonaResponse(question)
-      await appendOutput(createMessage('assistant', response))
+      append({ type: 'output', content: await resolvePersonaResponse(question) })
     } catch {
-      await appendOutput(
-        createMessage('error', 'request failed. try again with a different command or question.'),
-      )
+      append({ type: 'error', content: '답을 불러오지 못했습니다. 다시 입력해 주세요.' })
     } finally {
       setIsLoading(false)
     }
   }
 
+  // <작업>처럼 채울 값이 남은 명령은 입력창에 옮기고, 나머지는 바로 실행한다
+  function pickCommand(command: string) {
+    const blank = command.indexOf('<')
+    if (blank < 0) {
+      runTerminalInput(command)
+      return
+    }
+    handleInputChange(command.slice(0, blank))
+    inputRef.current?.focus()
+  }
+
+  function moveHistory(step: 1 | -1) {
+    const next = (historyIndex ?? -1) + step
+    if (next >= history.length || (historyIndex === null && step < 0)) return
+    if (historyIndex === null) setDraftInput(input)
+    setHistoryIndex(next < 0 ? null : next)
+    setInput(next < 0 ? draftInput : history[next])
+  }
+
   function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === 'Enter' && !e.shiftKey) {
-      e.preventDefault()
-      runTerminalInput(input)
-      return
-    }
+    // 한글을 조합하는 중에 누른 키는 입력기가 처리한다
+    if (e.nativeEvent.isComposing) return
 
-    if (e.key === 'ArrowUp') {
+    if (e.key === 'ArrowUp' || e.key === 'ArrowDown') {
       e.preventDefault()
-      if (history.length === 0) return
-      setHistoryIndex((prev) => {
-        const nextIndex = prev === null ? 0 : Math.min(prev + 1, history.length - 1)
-        if (prev === null) setDraftInput(input)
-        setInput(history[nextIndex])
-        return nextIndex
-      })
-      return
-    }
-
-    if (e.key === 'ArrowDown') {
+      moveHistory(e.key === 'ArrowUp' ? 1 : -1)
+    } else if (e.key === 'Tab' && !e.shiftKey && input.trim() && suggestions.length > 0) {
       e.preventDefault()
-      if (history.length === 0) return
-      setHistoryIndex((prev) => {
-        if (prev === null) return null
-        const nextIndex = prev - 1
-        if (nextIndex < 0) {
-          setInput(draftInput)
-          return null
-        }
-        setInput(history[nextIndex])
-        return nextIndex
-      })
-      return
-    }
-
-    if (e.key === 'Tab' && suggestions.length > 0) {
-      e.preventDefault()
-      const suggestion = suggestions[0]
-      if (suggestion === 'open') {
-        setInput('open ')
-      } else if (suggestion === 'search') {
-        setInput('search ')
-      } else {
-        setInput(suggestion.includes('<question>') ? 'ask ' : suggestion)
-      }
-      return
+      handleInputChange(suggestions[0].replace(/<.*/, ''))
     }
   }
 
   function handleInputChange(value: string) {
-    if (historyIndex === null) setDraftInput(value)
     setHistoryIndex(null)
     setInput(value)
   }
 
-  function linePrefix(type: TerminalMessage['type']) {
-    switch (type) {
-      case 'command':
-        return '❯'
-      case 'assistant':
-        return 'AI'
-      case 'error':
-        return 'ERR'
-      default:
-        return '김상은'
-    }
-  }
-
-  function lineColor(type: TerminalMessage['type']) {
-    switch (type) {
-      case 'command':
-        return 'text-slate-100'
-      case 'assistant':
-        return 'text-accent2'
-      case 'error':
-        return 'text-red-400'
-      default:
-        return 'text-muted'
-    }
-  }
-
   return (
-    <section id="persona" className="flex h-full min-h-0 flex-col rounded-[16px] border border-white/10 bg-[#050816] md:rounded-[20px]">
-      <div className="border-b border-white/10 px-3 py-4 sm:px-4 md:px-5 md:py-5">
-        <div className="flex items-start justify-between gap-4">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-accent">
-              {content.eyebrow}
-            </p>
-            <h1 className="mt-3 text-xl font-bold tracking-[-0.04em] text-white sm:text-2xl md:text-3xl">
-              {content.title}
-            </h1>
-            <p className="mt-4 max-w-3xl text-sm leading-7 text-muted">{content.description}</p>
-          </div>
-          <div className="hidden text-right text-[11px] uppercase tracking-[0.14em] text-white/35 xl:block">
-            <div>session active</div>
-            <div className="mt-1">command + natural language</div>
-            <div className="mt-1">try: play</div>
-          </div>
-        </div>
-      </div>
-
-      <div ref={logContainerRef} className="min-h-0 flex-1 overflow-y-auto px-3 py-4 font-mono text-xs leading-6 sm:px-4 sm:text-sm md:px-5 md:py-5 md:leading-7">
-        <div className="space-y-2">
-          {[...introLines, ...messages].map((msg, idx) => (
-            <div key={`${msg.type}-${idx}-${msg.timestamp}`} className={`whitespace-pre-wrap break-words ${lineColor(msg.type)}`}>
-              <div>
-                <span className="mr-3 text-white/35">{msg.timestamp}</span>
-                <span className="mr-3 uppercase text-white/35">[{linePrefix(msg.type)}]</span>
-                <span>{msg.content}</span>
-              </div>
-              {msg.cta && (
-                <div className="mt-2 ml-[92px]">
-                  <Link
-                    href={msg.cta.href}
-                    className="inline-flex rounded-full border border-accent/40 px-3 py-1 text-xs text-accent transition-colors hover:bg-accent/10"
-                  >
-                    {msg.cta.label}
-                  </Link>
-                </div>
+    <div className="screen">
+      <div ref={logRef} className="log" role="log" aria-label="터미널 출력" tabIndex={0}>
+        {messages.map((message, index) =>
+          message.type === 'command' ? (
+            <p key={index} className="cmd">{message.content}</p>
+          ) : (
+            <div key={index} className={`out ${message.type}`}>
+              <p>{message.content}</p>
+              {message.rows && (
+                <ul>
+                  {message.rows.map((row) => (
+                    <li key={row.run}>
+                      <button type="button" onClick={() => pickCommand(row.run)}>
+                        <b>{row.run}</b>
+                        <span>{row.note}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
               )}
+              {message.cta && <Link href={message.cta.href}>{message.cta.label}</Link>}
             </div>
-          ))}
-
-          {isLoading && (
-            <div className="text-accent whitespace-pre-wrap">
-              <span className="mr-3 text-white/35">{formatTimestamp()}</span>
-              <span className="mr-3 uppercase text-white/35">[AI]</span>
-              <span>thinking...</span>
-            </div>
-          )}
-        </div>
+          ),
+        )}
+        {isLoading && <p className="out">답을 찾고 있습니다.</p>}
       </div>
 
-      <div className="border-t border-white/10 bg-black/20 px-3 py-3 sm:px-4 md:px-5 md:py-4">
-        <div className="flex items-center gap-3 rounded-[16px] border border-white/10 bg-[#0b1020] px-4 py-3">
-          <span className="font-mono text-sm text-accent">❯</span>
-          <input
-            type="text"
-            value={input}
-            onChange={(e) => handleInputChange(e.target.value)}
-            onKeyDown={handleKeyDown}
-            placeholder={content.inputPlaceholder}
-            disabled={isLoading}
-            className="flex-1 bg-transparent text-sm text-slate-100 placeholder:text-white/30 focus:outline-none disabled:opacity-50"
-          />
-          <button
-            onClick={() => runTerminalInput(input)}
-            disabled={!input.trim() || isLoading}
-            className="rounded-lg border border-accent/40 px-3 py-1.5 text-xs font-semibold uppercase tracking-[0.14em] text-accent transition-colors hover:bg-accent/10 disabled:cursor-not-allowed disabled:opacity-40"
-          >
-            run
+      <form
+        className="prompt"
+        onSubmit={(e) => {
+          e.preventDefault()
+          runTerminalInput(input)
+        }}
+      >
+        <input
+          ref={inputRef}
+          type="text"
+          value={input}
+          onChange={(e) => handleInputChange(e.target.value)}
+          onKeyDown={handleKeyDown}
+          aria-label="명령어나 질문"
+          placeholder={portfolioContent.persona.inputPlaceholder}
+          autoComplete="off"
+          autoCapitalize="none"
+          spellCheck={false}
+        />
+        <button type="submit" disabled={!input.trim() || isLoading}>실행</button>
+      </form>
+
+      <div className="hints">
+        {suggestions.map((suggestion) => (
+          <button key={suggestion} type="button" onClick={() => pickCommand(suggestion)}>
+            {suggestion.replace(/^ask (?!<)/, '')}
           </button>
-        </div>
-
-        <div className="mt-3 flex flex-wrap gap-2 text-xs text-muted">
-          {suggestions.map((suggestion) => (
-            <button
-              key={suggestion}
-              onClick={() => {
-                if (suggestion === 'open') setInput('open ')
-                else if (suggestion === 'search') setInput('search ')
-                else setInput(suggestion.includes('<question>') ? 'ask ' : suggestion)
-              }}
-              className="rounded-full border border-white/10 px-2.5 py-1 transition-colors hover:border-accent/40 hover:text-white"
-            >
-              {suggestion}
-            </button>
-          ))}
-        </div>
-
-        <div className="mt-3 text-[11px] uppercase tracking-[0.14em] text-white/30">
-          ↑/↓ history · tab autocomplete (incl. open/search project slugs) · enter run
-        </div>
+        ))}
       </div>
-    </section>
+    </div>
   )
 }

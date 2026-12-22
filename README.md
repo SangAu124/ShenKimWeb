@@ -1,10 +1,10 @@
 # KimSangeun.exe
 
-터미널 기반 개발자 포트폴리오. 인시던트 시뮬레이터 + AI 페르소나 챗봇 + Three.js 3D 월드.
+김상은의 작업과 문제 해결 과정을 보여 주는 포트폴리오. 홈(`/`)과 사례(`/work/[slug]`)가 중심이고, 터미널과 Three.js 3D 월드는 `/terminal`에 있다.
 
 ## 컨셉
 
-다크 테마, 터미널/incident console 감성. 명령어를 입력하거나 4지선다 시나리오를 풀며 포트폴리오를 탐색.
+홈과 사례는 밝은 바탕에 작업마다 고유한 색을 쓴다. 터미널은 다크 테마의 incident console 감성으로, 명령어를 입력하거나 4지선다 시나리오를 풀며 포트폴리오를 탐색.
 
 ## 기술 스택
 
@@ -28,7 +28,7 @@ npm run build   # 정적 빌드 (out/ 디렉토리)
 ## 주요 기능
 
 ### 터미널 인터페이스
-`/` 메인 페이지 하단 터미널에서 명령어 입력:
+`/terminal`에서 명령어 입력:
 
 | 명령어 | 설명 |
 |---|---|
@@ -39,7 +39,7 @@ npm run build   # 정적 빌드 (out/ 디렉토리)
 | `resume` | 이력서 |
 | `contact` | 연락처 |
 | `search <키워드>` | 키워드 검색 |
-| `open <slug>` | 프로젝트 상세 열기 |
+| `open <slug>` | 사례 열기 |
 | `goto <섹션>` | 페이지 이동 |
 | `ask <질문>` | 자연어 질문 |
 
@@ -57,9 +57,8 @@ npm run build   # 정적 빌드 (out/ 디렉토리)
 
 ```
 app/                    # Next.js App Router
-├── page.tsx            # / (메인)
-├── about/page.tsx      # /about
-└── projects/           # /projects, /projects/[slug]
+├── (studio)/           # /, /work/[slug] (studio.css)
+└── (terminal)/         # /terminal (globals.css)
 
 components/             # UI 컴포넌트
 data/portfolio.ts       # 콘텐츠 단일 소스 (여기서만 수정)
