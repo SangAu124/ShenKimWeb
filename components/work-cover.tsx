@@ -80,10 +80,10 @@ export function WorkCover({ slug }: { slug: string }) {
     case 'cost':
       return (
         <span className="tok">
-          <b>수정 전</b>
-          <b>수정 후</b>
-          <TokenBars label="수정 전 호출별 입력 토큰" values={TOKENS_BEFORE} />
-          <TokenBars label="수정 후 호출별 입력 토큰" values={TOKENS_AFTER} />
+          <b>캐시 수정 전</b>
+          <b>캐시 수정 후</b>
+          <TokenBars label="캐시 수정 전 호출별 입력 토큰" values={TOKENS_BEFORE} />
+          <TokenBars label="캐시 수정 후 호출별 입력 토큰" values={TOKENS_AFTER} />
         </span>
       )
     case 'sesoft':
