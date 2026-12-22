@@ -39,7 +39,7 @@ npm run build   # 정적 빌드 (out/ 디렉토리)
 | `resume` | 이력서 |
 | `contact` | 연락처 |
 | `search <키워드>` | 키워드 검색 |
-| `open <slug>` | 프로젝트 상세 열기 |
+| `open <slug>` | 사례 열기 |
 | `goto <섹션>` | 페이지 이동 |
 | `ask <질문>` | 자연어 질문 |
 
@@ -58,7 +58,7 @@ npm run build   # 정적 빌드 (out/ 디렉토리)
 ```
 app/                    # Next.js App Router
 ├── (studio)/           # /, /work/[slug] (studio.css)
-└── (terminal)/         # /terminal, /about, /projects, /projects/[slug] (globals.css)
+└── (terminal)/         # /terminal (globals.css)
 
 components/             # UI 컴포넌트
 data/portfolio.ts       # 콘텐츠 단일 소스 (여기서만 수정)

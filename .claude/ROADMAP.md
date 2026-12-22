@@ -15,10 +15,9 @@
 - [x] 빠른 명령어 버튼 (퀵 액션)
 
 ### 페이지
-- [x] 메인 랜딩 (`/`)
-- [x] About 페이지 (`/about`)
-- [x] Projects 목록 (`/projects`)
-- [x] Project 상세 (`/projects/[slug]`)
+- [x] 홈 (`/`): 주요 작업, 전체 작업, 소개
+- [x] 사례 (`/work/[slug]`)
+- [x] 터미널과 3D (`/terminal`)
 
 ### 인시던트 시뮬레이터
 - [x] 2개 시나리오 (서버 다운, nginx 502)

@@ -1,4 +1,4 @@
-import { portfolioContent } from '@/data/portfolio'
+import { portfolioContent, studioContent } from '@/data/portfolio'
 
 export interface PersonaResponseCategory {
   id: string
@@ -42,7 +42,7 @@ export const personaResponseCategories: PersonaResponseCategory[] = [
   {
     id: 'projects',
     keywords: ['프로젝트', '최근 작업', '무슨 프로젝트', '경험', '포트폴리오'],
-    response: `최근에는 ${knowledgeBase.projectSnapshots.join(', ')} 같은 작업을 다뤘습니다.`,
+    response: `최근에는 ${studioContent.works.map((work) => work.title).join(', ')} 작업을 했습니다. projects 를 입력하면 목록을 볼 수 있습니다.`,
   },
   {
     id: 'debugging',

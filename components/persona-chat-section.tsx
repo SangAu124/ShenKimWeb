@@ -6,7 +6,7 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { resolvePersonaResponse } from '@/lib/chat-resolver'
 import { EXAMPLE_QUESTIONS } from '@/lib/persona-responses'
 import { parseTerminalCommand, TERMINAL_COMMANDS } from '@/lib/terminal-commands'
-import { portfolioContent } from '@/data/portfolio'
+import { studioContent } from '@/data/portfolio'
 import type { PersonaSectionContent } from '@/data/portfolio'
 
 type TerminalMessage = {
@@ -66,7 +66,7 @@ export function PersonaChatSection({ content, onPlay }: PersonaChatSectionProps)
   const suggestions = useMemo(() => {
     const raw = input.toLowerCase()
     const trimmed = raw.trim()
-    const projectSlugs = portfolioContent.profileAssets.projects.map((project) => project.slug)
+    const projectSlugs = studioContent.works.map((project) => project.slug)
 
     if (!trimmed) return QUICK_COMMANDS
 

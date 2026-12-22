@@ -157,7 +157,7 @@ function buildMonitorCanvas(): HTMLCanvasElement {
 
   ctx.fillStyle = 'rgba(255,255,255,0.38)'
   ctx.font = `14px ${SANS}`
-  ctx.fillText('help, goto projects, open shenkim-com, ask 어떤 개발자인가요?', MX + 62, IY + 40)
+  ctx.fillText('help, goto projects, open rag, ask 어떤 개발자인가요?', MX + 62, IY + 40)
 
   return canvas
 }

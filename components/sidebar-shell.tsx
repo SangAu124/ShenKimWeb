@@ -6,8 +6,8 @@ import { portfolioContent } from '@/data/portfolio'
 const quickSections = [
   { label: 'home', href: '/' },
   { label: 'terminal', href: '/terminal' },
-  { label: 'about', href: '/about' },
-  { label: 'projects', href: '/projects' },
+  { label: 'about', href: '/#about' },
+  { label: 'projects', href: '/#work' },
 ]
 
 const suggestedCommands = ['help', 'about', 'projects', 'resume', 'contact']

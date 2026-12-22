@@ -1,4 +1,5 @@
-import { portfolioContent } from '@/data/portfolio'
+import { portfolioContent, studioContent } from '@/data/portfolio'
+import type { Work } from '@/data/portfolio'
 
 export type TerminalRouteId = 'home' | 'about' | 'projects'
 
@@ -21,10 +22,16 @@ export type TerminalCommandResult =
       suggestions: string[]
     }
 
+const routeHrefs: Record<TerminalRouteId, string> = {
+  home: '/',
+  about: '/#about',
+  projects: '/#work',
+}
+
 const routeDescriptions: Record<TerminalRouteId, string> = {
   home: 'home page',
-  about: 'about page',
-  projects: 'projects page',
+  about: 'about',
+  projects: 'projects',
 }
 
 export const TERMINAL_COMMANDS = [
@@ -43,11 +50,11 @@ export const TERMINAL_COMMANDS = [
   'ask <question>',
 ] as const
 
-function formatProject(project: (typeof portfolioContent.profileAssets.projects)[number]) {
+function formatProject(project: Work) {
   return [
     `${project.title}`,
     `${project.summary}`,
-    `tags: ${project.tags.join(', ')}`,
+    `stack: ${project.stack}`,
   ].join('\n')
 }
 
@@ -89,8 +96,8 @@ export function parseTerminalCommand(input: string): TerminalCommandResult | nul
         portfolioContent.knowledgeBase.identity.detail,
       ].join(' '),
       cta: {
-        label: 'about 페이지 열기',
-        href: '/about',
+        label: '소개 보기',
+        href: routeHrefs.about,
       },
     }
   }
@@ -113,13 +120,13 @@ export function parseTerminalCommand(input: string): TerminalCommandResult | nul
       type: 'output',
       content: [
         'Project registry:',
-        ...portfolioContent.profileAssets.projects.map((project) => `- ${project.slug}: ${project.title}`),
+        ...studioContent.works.map((project) => `- ${project.slug}: ${project.title}`),
         '',
         'tip: use `open <project>` for details',
       ].join('\n'),
       cta: {
-        label: 'projects 페이지 열기',
-        href: '/projects',
+        label: '전체 작업 보기',
+        href: routeHrefs.projects,
       },
     }
   }
@@ -132,8 +139,8 @@ export function parseTerminalCommand(input: string): TerminalCommandResult | nul
         ...portfolioContent.profileAssets.resumeSummary.map((item) => `- ${item}`),
       ].join('\n'),
       cta: {
-        label: 'about 페이지 열기',
-        href: '/about',
+        label: '소개 보기',
+        href: routeHrefs.about,
       },
     }
   }
@@ -157,15 +164,14 @@ export function parseTerminalCommand(input: string): TerminalCommandResult | nul
 
   if (normalized.startsWith('search ')) {
     const keyword = normalized.replace(/^search\s+/, '').trim()
-    const projectMatches = portfolioContent.profileAssets.projects.filter((project) => {
-      const haystack = `${project.slug} ${project.title} ${project.summary} ${project.tags.join(' ')}`.toLowerCase()
+    const projectMatches = studioContent.works.filter((project) => {
+      const haystack = `${project.slug} ${project.title} ${project.summary} ${project.stack}`.toLowerCase()
       return haystack.includes(keyword)
     })
 
     const knowledgeMatches = [
       ...portfolioContent.knowledgeBase.strengths,
       ...portfolioContent.knowledgeBase.technicalFocus,
-      ...portfolioContent.knowledgeBase.projectSnapshots,
     ].filter((item) => item.toLowerCase().includes(keyword))
 
     if (projectMatches.length === 0 && knowledgeMatches.length === 0) {
@@ -187,13 +193,13 @@ export function parseTerminalCommand(input: string): TerminalCommandResult | nul
           ? ['', 'Knowledge:', ...knowledgeMatches.map((item) => `- ${item}`)]
           : []),
       ].join('\n'),
-      cta: projectMatches.length > 0 ? { label: 'projects 페이지 열기', href: '/projects' } : undefined,
+      cta: projectMatches.length > 0 ? { label: '전체 작업 보기', href: routeHrefs.projects } : undefined,
     }
   }
 
   if (normalized.startsWith('open ')) {
     const target = normalized.replace(/^open\s+/, '').trim()
-    const project = portfolioContent.profileAssets.projects.find(
+    const project = studioContent.works.find(
       (item) => item.slug === target || item.title.toLowerCase() === target,
     )
 
@@ -201,7 +207,7 @@ export function parseTerminalCommand(input: string): TerminalCommandResult | nul
       return {
         type: 'unknown',
         content: `project not found: ${target}`,
-        suggestions: portfolioContent.profileAssets.projects.map((item) => `open ${item.slug}`).slice(0, 4),
+        suggestions: studioContent.works.map((item) => `open ${item.slug}`).slice(0, 4),
       }
     }
 
@@ -209,8 +215,8 @@ export function parseTerminalCommand(input: string): TerminalCommandResult | nul
       type: 'output',
       content: formatProject(project),
       cta: {
-        label: '프로젝트 상세 열기',
-        href: `/projects/${project.slug}`,
+        label: '사례 보기',
+        href: `/work/${project.slug}`,
       },
     }
   }
@@ -220,12 +226,10 @@ export function parseTerminalCommand(input: string): TerminalCommandResult | nul
     const validTargets: TerminalRouteId[] = ['home', 'about', 'projects']
 
     if (validTargets.includes(target)) {
-      const href = target === 'home' ? '/' : `/${target}`
-
       return {
         type: 'output',
         content: `navigating to ${routeDescriptions[target]}...\ndone.`,
-        navigateTo: href,
+        navigateTo: routeHrefs[target],
       }
     }
 
