@@ -1,105 +1,13 @@
-export interface HeroContent {
-  status: string
-  badge: string
-  headline: string
-  highlight: string
-  description: string
-  primaryCta: {
-    label: string
-    href: string
-  }
-  secondaryCta: {
-    label: string
-    href: string
-  }
-  runtime: {
-    statusLabel: string
-    mode: string
-    lastResolved: string
-    surface: string
-  }
-}
-
-export interface ActivityItem {
-  title: string
-  time: string
-}
-
-export interface CaseSnapshotContent {
-  eyebrow: string
-  title: string
-  items: string[]
-}
-
-export interface FooterCtaContent {
-  eyebrow: string
-  title: string
-  cta: {
-    label: string
-    href: string
-  }
-}
-
 export const portfolioContent = {
   header: {
     brand: 'ShenKim',
-    tagline: 'Problem Solver / Operator / Builder',
   },
-  hero: {
-    status: 'ONLINE',
-    badge: 'ONLINE',
-    headline: '장애를 만나면,',
-    highlight: '설명이 더 쉬워집니다.',
-    description: '증상보다 흐름을 먼저 확인합니다 — 문제 해결 방식을 직접 플레이해보세요.',
-    primaryCta: {
-      label: '문제 해결 플레이 시작',
-      href: '#scenario',
-    },
-    secondaryCta: {
-      label: 'AI 김상은에게 물어보기',
-      href: '#persona',
-    },
-    runtime: {
-      statusLabel: 'ONLINE',
-      mode: 'diagnose → prioritize → act',
-      lastResolved: '증상 뒤 흐름 파악',
-      surface: 'product / infra / ops',
-    },
-  } satisfies HeroContent,
-  caseSnapshots: {
-    eyebrow: 'Case Snapshot',
-    title: '최근 다뤄온 문제와 방식',
-    items: [
-      '개인 도메인과 서비스 배포 구조 설계 및 운영',
-      '실행 누락 문제를 다루는 서비스 아이데이션과 MVP 설계',
-      '문제 해결 과정을 체험형 랜딩 구조로 재해석',
-    ],
-  } satisfies CaseSnapshotContent,
   persona: {
     title: '터미널',
     metaDescription: '김상은의 작업과 경력을 명령어와 질문으로 둘러보는 터미널입니다. 3D 방도 있습니다.',
     description: '명령어를 누르거나 직접 입력해서 둘러볼 수 있습니다. 궁금한 것은 문장으로 물어보세요.',
     emptyState: '무엇부터 볼까요?',
     inputPlaceholder: 'projects 또는 궁금한 것',
-  },
-  footerCta: {
-    eyebrow: 'Footer CTA',
-    title: '문제를 설명하는 대신, 해결 흐름을 보여주는 랜딩페이지',
-    cta: {
-      label: '시나리오 다시 보기',
-      href: '#scenario',
-    },
-  } satisfies FooterCtaContent,
-  workspace: {
-    shellName: 'ShenKim Workspace',
-    modelLabel: 'Persona Engine · static knowledge mode',
-    runtimeLabel: 'Next.js 15 · terminal shell · portfolio context',
-    statusLine: 'online · low latency · command + natural language',
-    recentActivity: [
-      { title: 'landing content refactored into reusable portfolio data', time: 'just now' },
-      { title: 'persona terminal upgraded with command parsing', time: 'recently' },
-      { title: 'AI portfolio shell layout introduced', time: 'recently' },
-    ],
   },
   profileAssets: {
     skills: [

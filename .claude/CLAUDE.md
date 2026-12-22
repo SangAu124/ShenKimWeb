@@ -11,37 +11,36 @@
 ## 프로젝트 개요
 
 **프로젝트명**: ShenKim
-**컨셉**: 문제 해결 시뮬레이터 + AI 페르소나 챗봇 + 실무형 개발자 브랜딩
-**톤**: 다크 테마, 터미널/incident console 감성, 과장되지 않은 신뢰감
+**컨셉**: 디자인 회사 웹사이트 같은 완성도로 실제 작업과 문제 해결 과정을 보여 주는 포트폴리오
+**톤**: 밝은 바탕에 작업마다 고유한 색, 쉬운 말, 과장하지 않은 신뢰감
 
 **기술 스택**:
 - Next.js 15 (static export)
 - TypeScript 5.8
-- Tailwind CSS 3.4
+- 일반 CSS (`app/(studio)/studio.css`)
 - Three.js + @react-three/fiber + @react-three/drei
-- html2canvas (canvas-to-texture)
 
 ## 데이터 구조 원칙
 
-- `data/portfolio.ts` — 모든 콘텐츠의 단일 소스 (수정 시 여기서만)
-- `lib/` — 비즈니스 로직 (chat resolver, terminal commands, scenarios)
+- `data/portfolio.ts` — 사례, 소개, 터미널 문구 (질문 답변 일부는 `lib/persona-responses.ts`)
+- `lib/` — 비즈니스 로직 (chat resolver, terminal commands)
 - `components/` — UI 렌더링 전용, 상태 최소화
 - `app/` — Next.js 라우팅 레이어
 
 ## 핵심 인터랙션
 
-1. **터미널 인터페이스** (`persona-chat-section.tsx`)
-   - 명령어 파싱 + 자연어 쿼리 (ask prefix)
+1. **사례 페이지** (`app/(studio)/work/[slug]/page.tsx`)
+   - 배경 → 어려웠던 점 → 선택과 이유 → 결과 → 배운 점과 한계
+   - 수치와 사실은 기록으로 확인된 것만 쓴다. 고객사명, 서버 주소, 계정은 넣지 않는다
+
+2. **터미널** (`persona-chat-section.tsx`)
+   - 명령어를 누르거나 입력, 한글 문장은 질문으로 처리
    - 키보드: Up/Down (히스토리), Tab (자동완성), Enter
-   - 카테고리: help / about / skills / projects / resume / contact / search / open / goto / ask
+   - 명령어: help / projects / about / skills / resume / contact / play / open / search / ask / goto / clear
 
-2. **인시던트 시뮬레이터** (`scenario-section.tsx`)
-   - 4지선다 선택 → quality 피드백 (strong/partial/weak)
-
-3. **3D 월드 모드** (`home-world-demo.tsx` + `world-room-canvas.tsx`)
-   - 터미널 UI → canvas 캡처 → Three.js 모니터 텍스처로 매핑
-   - 카메라 애니메이션: 모니터 접근(enter) / 풀백(exit)
-   - 현재 상태: 데모 수준, 기획 확정 전
+3. **3D 방** (`home-world-demo.tsx` + `world-room-canvas.tsx`)
+   - `play`로 들어가고 Esc로 나온다. 터미널 첫 화면을 캔버스에 그려 모니터 텍스처로 쓴다
+   - 현재 상태: 둘러보기만 가능, 기획 확정 전
 
 ## 3D 기획 방향 (미확정)
 
