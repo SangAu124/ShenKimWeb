@@ -2,9 +2,9 @@ import type { Metadata } from 'next'
 import { HomeWorldDemo } from '@/components/home-world-demo'
 import { portfolioContent } from '@/data/portfolio'
 
-const { title, description } = portfolioContent.persona
+const { title, description, metaDescription } = portfolioContent.persona
 
-export const metadata: Metadata = { title, description }
+export const metadata: Metadata = { title, description: metaDescription }
 
 export default function TerminalPage() {
   return (

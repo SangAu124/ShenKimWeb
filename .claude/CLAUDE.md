@@ -1,4 +1,4 @@
-# KimSangeun.exe — Claude 작업 지침
+# ShenKim — Claude 작업 지침
 
 ## 작업 원칙
 
@@ -10,7 +10,7 @@
 
 ## 프로젝트 개요
 
-**프로젝트명**: KimSangeun.exe
+**프로젝트명**: ShenKim
 **컨셉**: 문제 해결 시뮬레이터 + AI 페르소나 챗봇 + 실무형 개발자 브랜딩
 **톤**: 다크 테마, 터미널/incident console 감성, 과장되지 않은 신뢰감
 

@@ -1,4 +1,4 @@
-# KimSangeun.exe
+# ShenKim
 
 김상은의 작업과 문제 해결 과정을 보여 주는 포트폴리오입니다. [shenkim.com](https://shenkim.com)
 

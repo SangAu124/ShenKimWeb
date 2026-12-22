@@ -7,9 +7,12 @@ const description = `${studioContent.headline} ${studioContent.intro}`
 
 export const metadata: Metadata = {
   metadataBase: new URL(portfolioContent.profileAssets.contact.website),
-  title: { default: '김상은, 소프트웨어 엔지니어', template: '%s | 김상은' },
+  title: { default: `김상은(${portfolioContent.header.brand}), 소프트웨어 엔지니어`, template: `%s | 김상은(${portfolioContent.header.brand})` },
   description,
-  openGraph: { siteName: portfolioContent.header.brand, locale: 'ko_KR', type: 'website' },
+  // './'는 페이지마다 자기 주소로 바뀐다. pages.dev에도 같은 내용이 있어 대표 주소를 알린다
+  alternates: { canonical: './' },
+  twitter: { card: 'summary_large_image' },
+  openGraph: { url: './', siteName: portfolioContent.header.brand, locale: 'ko_KR', type: 'website' },
 }
 
 export default function StudioLayout({ children }: Readonly<{ children: React.ReactNode }>) {

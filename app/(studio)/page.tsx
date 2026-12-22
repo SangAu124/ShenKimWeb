@@ -1,12 +1,38 @@
 import Link from 'next/link'
 import { WorkCover } from '@/components/work-cover'
-import { studioContent } from '@/data/portfolio'
+import { portfolioContent, studioContent } from '@/data/portfolio'
+
+const { header, profileAssets, knowledgeBase } = portfolioContent
+const site = profileAssets.contact.website
+
+const structuredData = {
+  '@context': 'https://schema.org',
+  '@graph': [
+    { '@type': 'WebSite', '@id': `${site}/#website`, url: `${site}/`, name: header.brand, alternateName: '김상은 포트폴리오', inLanguage: 'ko' },
+    {
+      '@type': 'ProfilePage',
+      url: `${site}/`,
+      isPartOf: { '@id': `${site}/#website` },
+      mainEntity: {
+        '@type': 'Person',
+        '@id': `${site}/#person`,
+        name: knowledgeBase.identity.name,
+        alternateName: [header.brand, 'Kim Sangeun'],
+        jobTitle: '소프트웨어 엔지니어',
+        description: studioContent.intro,
+        url: `${site}/`,
+        sameAs: [studioContent.contact.github],
+      },
+    },
+  ],
+}
 
 export default function HomePage() {
   const { headline, intro, works, index, about, career } = studioContent
 
   return (
     <main id="main">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }} />
       <section className="hero">
         <h1>{headline}</h1>
         <p>{intro}</p>
