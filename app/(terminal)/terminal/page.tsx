@@ -1,5 +1,5 @@
 import { HomeWorldDemo } from '@/components/home-world-demo'
 
-export default function HomePage() {
+export default function TerminalPage() {
   return <HomeWorldDemo />
 }

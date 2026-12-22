@@ -4,7 +4,8 @@ import { useState } from 'react'
 import { portfolioContent } from '@/data/portfolio'
 
 const quickSections = [
-  { label: 'terminal', href: '/' },
+  { label: 'home', href: '/' },
+  { label: 'terminal', href: '/terminal' },
   { label: 'about', href: '/about' },
   { label: 'projects', href: '/projects' },
 ]

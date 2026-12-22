@@ -22,7 +22,7 @@ export type TerminalCommandResult =
     }
 
 const routeDescriptions: Record<TerminalRouteId, string> = {
-  home: 'terminal home',
+  home: 'home page',
   about: 'about page',
   projects: 'projects page',
 }
