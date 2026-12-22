@@ -69,4 +69,4 @@ Cloudflare Pages가 GitHub에 푸시된 내용을 빌드합니다.
 
 ## 문서
 
-`.claude/`에 구조(`ARCHITECTURE.md`), 3D 기획(`3D-GAMIFICATION.md`), 로드맵(`ROADMAP.md`), AI 작업 지침(`CLAUDE.md`)이 있습니다. 터미널을 새 테마로 옮기기 전에 쓴 내용이 일부 남아 있습니다.
+`.claude/`에 구조(`ARCHITECTURE.md`), 3D 기획(`3D-GAMIFICATION.md`), 로드맵(`ROADMAP.md`), AI 작업 지침(`CLAUDE.md`)이 있습니다.

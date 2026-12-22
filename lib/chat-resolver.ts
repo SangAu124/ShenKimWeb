@@ -1,9 +1,5 @@
 import { FALLBACK_RESPONSE, personaResponseCategories } from './persona-responses'
 
-export interface ChatContext {
-  lastScenarioId?: string
-}
-
 function scoreCategoryMatch(input: string, keywords: string[]) {
   return keywords.reduce((score, keyword) => {
     return input.includes(keyword) ? score + Math.max(keyword.length, 1) : score
@@ -11,10 +7,7 @@ function scoreCategoryMatch(input: string, keywords: string[]) {
 }
 
 // Async signature makes this easy to swap with an API route or server action later
-export async function resolvePersonaResponse(
-  input: string,
-  _context: ChatContext = {},
-): Promise<string> {
+export async function resolvePersonaResponse(input: string): Promise<string> {
   const normalized = input.toLowerCase().trim()
 
   const ranked = personaResponseCategories
